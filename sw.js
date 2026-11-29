@@ -1,9 +1,9 @@
 // Offline cache for the web (PWA) version. The Android app loads files locally and does not use this.
-const CACHE = 'workout-v4.102';
+const CACHE = 'workout-v4.127';
 const FILES = [
-  './', './index.html', './manifest.json', './langs_a.json', './langs_b.json',
-  './icon-192.png', './icon-512.png', './maskable-512.png',
-  './manrope-cyrillic-wght-normal.woff2', './manrope-latin-wght-normal.woff2', './manrope-latin-ext-wght-normal.woff2'
+  './', './index.html', './app1.txt', './app2.txt', './manifest.json',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
+  './fonts/manrope-cyrillic-wght-normal.woff2', './fonts/manrope-latin-wght-normal.woff2', './fonts/manrope-latin-ext-wght-normal.woff2'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
