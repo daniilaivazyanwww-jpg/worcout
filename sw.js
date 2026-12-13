@@ -1,5 +1,5 @@
 // Network-first: always the freshest version online, cache only for offline.
-const CACHE = 'workout-v5.6';
+const CACHE = 'workout-v5.20';
 const FILES = ['./', './index.html', './p0.txt', './p1.txt', './p2.txt', './p3.txt', './p4.txt', './p5.txt', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
   './fonts/manrope-cyrillic-wght-normal.woff2', './fonts/manrope-latin-wght-normal.woff2', './fonts/manrope-latin-ext-wght-normal.woff2'];
