@@ -1,4 +1,4 @@
-16.4|2.6
+9|11.1|16.4|2.6
 Шампиньон грибы с начинкой, запечённые|Button mushrooms filled, gratinated|229|13.1|16.8|3.3
 Шампиньон грибы в жарка кляр (с пиво) во фритюре|Button mushrooms in frying batter (with beer) deep-fried|227|6.8|13|17.7
 Лисички тушёные|Chanterelles stewed|99|4.6|7.3|1.5
@@ -7300,21 +7300,12 @@ setTimeout(()=>Object.assign(ACT,{
 
 /* ========= 5.19: недельные лиги ========= */
 const LGL=[['Бронза','Bronze','🥉'],['Серебро','Silver','🥈'],['Золото','Gold','🥇'],['Платина','Platinum','💠'],['Изумруд','Emerald','🟢'],['Сапфир','Sapphire','🔷'],['Рубин','Ruby','🔴'],['Аметист','Amethyst','🟣'],['Алмаз','Diamond','💎'],['Легенда','Legend','👑']];
-const LGNM=['Артём','Маша','Лиана','Давид','Ani','Max','Тигран','Соня','Илья','Арина','Карен','Лена','Mark','Ева','Гор','Настя','Рома','Мила','Saro','Вика','Дима','Нарек','Кира','Олег','Lucas','Эмма','Аня','Лёва','Сеня','Polina','Мариам','Лёша','Таня','Ян','Alex','Nina','Ашот','Зоя','Ваня','Лиза','Arman','Даша','Егор','Kate','Мира','Paul','Сона','Тимур','Ульяна','Федя','Хачик','Alina','Глеб','Нина К.','Ira','Стёпа','Ruben','Варя','Миша','Liza'];
 const LQN=20,LQUP=5,LQDN=5;
 const lgWkMon=d=>addD(d,-((pd(d).getDay()+6)%7));
 function lgSt(){const g=S.league||(S.league={lv:0,wk:'',seed:Math.floor(Math.random()*1e9)});if(!g.seed)g.seed=Math.floor(Math.random()*1e9);if(!(g.lv>=0&&g.lv<LGL.length))g.lv=0;return g}
 function lqRng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
 function lgHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function lgWeekPts(mon,upto){let n=0;for(let k=0;k<7;k++){const d=addD(mon,k);if(upto&&d>upto)break;n+=activity(d)}return n}
-function lgBots(mon,lv){const g=lgSt(),r=lqRng(lgHash(mon+'|'+lv+'|'+g.seed)),base=110+lv*85,used=new Set(),out=[];
-  for(let i=0;i<LQN-1;i++){let nm;do{nm=LGNM[Math.floor(r()*LGNM.length)]}while(used.has(nm)&&used.size<LGNM.length);used.add(nm);
-    const lazy=r()<0.12,tot=lazy?Math.round(r()*40):Math.round(base*(0.3+r()*1.55)),w=[...Array(7)].map(()=>r()<0.2?0:0.4+r());const sw=w.reduce((a,b)=>a+b,0)||1;
-    out.push({nm,tot,sh:w.map(x=>x/sw),off:r()})}
-  return out}
-function lgBotPts(b,mon,now){const t=(now.getTime()-pd(mon).getTime())/864e5;if(t>=7)return b.tot;let acc=0;
-  for(let k=0;k<7;k++){if(t>=k+1)acc+=b.sh[k];else if(t>k){const f=Math.max(0,Math.min(1,(t-k-0.25-b.off*0.3)/0.6));acc+=b.sh[k]*f;break}}
-  return Math.floor(b.tot*acc/2)*2}
 /* ========= 5.20: общая лига с настоящими игроками через сервер ========= */
 const LGT=w=>'lintres-lg-v1-'+w,LGMAXP=50000;
 let LGC={wk:'',t:0,rows:[],busy:false,at:0};
@@ -7348,53 +7339,54 @@ async function lgSnap(wk){try{const g=lgSt(),now=Date.now();if(!lgOn()||now-(g.s
   const rows=LGC.rows.filter(r=>now-r.ts>3*3600e3).sort((a,b)=>b.ts-a.ts).slice(0,25);if(!rows.length)return;
   g.snapAt=now;save();await relayPost(LGT(wk),{t:'lgs',wk,r:rows.map(r=>({u:r.user,n:r.name,p:r.pts,l:r.lv,s:r.ts}))})}catch(e){}}
 function lgRealAll(mon){const g=lgSt();if(!lgOn())return[];if(LGC.wk===mon&&LGC.at)return LGC.rows;return g.net&&g.net.wk===mon?g.net.rows:[]}
-function lgReal(mon,lv){return lgRealAll(mon).filter(r=>r.lv===lv).sort((a,b)=>b.pts-a.pts).slice(0,LQN-1)}
+function lgReal(mon,lv){return lgRealAll(mon).filter(r=>r.lv===lv).sort((a,b)=>b.pts-a.pts).slice(0,99)}
 async function lgSync(force){await lgPub(force);await lgFetch(force);lgRe()}
 setTimeout(()=>{lgSync(false)},3500);
 setInterval(()=>{if(document.visibilityState!=='hidden')lgSync(false)},10*60e3);
 function lgTable(mon,lv,now,me){const rows=lgReal(mon,lv).map(r=>({nm:r.name,p:r.pts,me:false,real:true}));
-  lgBots(mon,lv).slice(0,LQN-1-rows.length).forEach(b=>rows.push({nm:b.nm,p:lgBotPts(b,mon,now),me:false}));
-  rows.push({nm:S.name||T('Ты','You'),p:me,me:true});
+  rows.push({nm:S.name||T('Ты','You'),p:me,me:true,real:true});
   rows.sort((a,b)=>b.p-a.p||(a.me?-1:b.me?1:0));return rows}
+function lgZone(n){return n<2?0:Math.min(LQUP,Math.max(1,Math.round(n/4)))}
 function lgResolve(){const g=lgSt(),cur=lgWkMon(dk());
   if(!g.wk){g.wk=cur;save();return}
   if(g.wk===cur)return;
   const mon=g.wk,me=lgWeekPts(mon);
-  if(me>0){const end=pd(addD(mon,7)),rows=lgTable(mon,g.lv,end,me),rank=rows.findIndex(x=>x.me)+1,from=g.lv;
-    if(rank<=LQUP&&g.lv<LGL.length-1)g.lv++;else if(rank>LQN-LQDN&&g.lv>0)g.lv--;
-    g.res={wk:mon,rank,pts:me,from,to:g.lv,seen:0};g.hist=(g.hist||[]).concat([{wk:mon,rank,lv:from}]).slice(-30);g.best=Math.max(g.best||0,g.lv)}
+  if(me>0&&lgOn()){const end=pd(addD(mon,7)),rows=lgTable(mon,g.lv,end,me),n=rows.length,z=lgZone(n),rank=rows.findIndex(x=>x.me)+1,from=g.lv;
+    if(z&&rank<=z&&g.lv<LGL.length-1)g.lv++;else if(z&&rank>n-z&&g.lv>0)g.lv--;
+    g.res={wk:mon,rank,n,pts:me,from,to:g.lv,seen:0};g.hist=(g.hist||[]).concat([{wk:mon,rank,n,lv:from}]).slice(-30);g.best=Math.max(g.best||0,g.lv)}
   g.wk=cur;save()}
 function lgEndsIn(){const end=pd(addD(lgWkMon(dk()),7)).getTime(),ms=Math.max(0,end-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);
   return d?d+' '+T(wkPl(d,'день','дня','дней'),d===1?'day':'days')+' '+h+' '+T('ч','h'):h+' '+T('ч','h')+' '+Math.floor(ms%36e5/6e4)+' '+T('мин','min')}
-function lgRank(){try{lgResolve();const g=lgSt(),mon=lgWkMon(dk()),me=lgWeekPts(mon,dk());return lgTable(mon,g.lv,new Date(),me).findIndex(x=>x.me)+1}catch(e){return 0}}
-function lgNetCard(mon,lv){const on=lgOn(),all=lgRealAll(mon),mine=lgReal(mon,lv).length,off=S.settings.discOff;
-  const st=!on?(off?T('Ты скрыт в настройках общения, поэтому в общей лиге тебя не видно и других игроков тоже.','You are hidden in the social settings, so you are not in the shared league and other players are not shown.'):T('Общая лига выключена: в таблице только компьютерные соперники.','The shared league is off: only computer rivals are in the table.'))
-   :(all.length?T('Настоящих игроков на этой неделе','Real players this week')+': '+(all.length+1)+', '+T('в твоей лиге','in your league')+': '+(mine+1)+'.':T('Пока ты единственный настоящий игрок на этой неделе. Другие появятся, когда обновят Workout и наберут баллы.','So far you are the only real player this week. Others appear once they update Workout and earn points.'));
-  return `<div class="card st lg-net"><b>${T('Общая лига','Shared league')}</b>
-  <p class="sm mut" style="margin:6px 0 0;line-height:1.5">${st}</p>
-  ${on?`<p class="sm mut" style="margin:8px 0 0;line-height:1.5">${T('Знаком ● отмечены настоящие люди. Свободные места до 20 занимают компьютерные соперники. Другие игроки видят твоё имя','A ● marks real people. Free places up to 20 go to computer rivals. Other players see your name')} «${esc((S.name||soc().user).slice(0,24))}» ${T('и баллы за неделю. Таблица обновляется, когда есть интернет.','and your points for the week. The table updates when you are online.')}</p>`:''}
-  ${off?'':`<button class="btn ghost sm rp" style="margin-top:10px" data-act="lgNet">${on?T('Выйти из общей лиги','Leave the shared league'):T('Играть с настоящими людьми','Play with real people')}</button>`}</div>`}
-function rLeague(){lgResolve();
-  const g=lgSt(),td=dk(),mon=lgWkMon(td),me=lgWeekPts(mon,td),rows=lgTable(mon,g.lv,new Date(),me),rank=rows.findIndex(x=>x.me)+1,L=LGL[g.lv];
-  const top=g.lv<LGL.length-1,bot=g.lv>0;
+function lgRank(){try{lgResolve();if(!lgOn())return 0;const g=lgSt(),mon=lgWkMon(dk()),me=lgWeekPts(mon,dk());const r=lgTable(mon,g.lv,new Date(),me);return r.length<2?0:r.findIndex(x=>x.me)+1}catch(e){return 0}}
+function lgOffV(){const off=S.settings.discOff;
+  return `<div class="hs sh-x lg-x"><div class="fv-top"><button class="ib rp" data-act="closeLayer" aria-label="${T('Назад','Back')}">${ic('back')}</button><span class="hs-top">${T('ЛИГА','LEAGUE')}</span><span style="width:44px"></span></div>
+  <div class="card st lg-empty"><div class="lg-eic">🏆</div><b>${T('Ты не участвуешь в лиге','You are not in the league')}</b>
+  <p class="sm mut" style="margin:8px 0 0;line-height:1.5">${off?T('Ты скрыт в настройках общения, поэтому в лиге тебя не видно и других игроков тоже. Включи видимость в настройках общения, чтобы соревноваться с людьми.','You are hidden in the social settings, so you are not in the league and other players are not shown. Turn visibility on in the social settings to compete with people.'):T('В лиге играют только настоящие люди. Другие игроки увидят твоё имя и баллы за неделю.','Only real people play in the league. Other players will see your name and your points for the week.')}</p>
+  ${off?'':`<button class="btn sm rp" style="margin-top:14px" data-act="lgNet">${T('Участвовать в лиге','Join the league')}</button>`}</div></div>`}
+function rLeague(){lgResolve();if(!lgOn())return lgOffV();
+  const g=lgSt(),td=dk(),mon=lgWkMon(td),me=lgWeekPts(mon,td),rows=lgTable(mon,g.lv,new Date(),me),n=rows.length,z=lgZone(n),rank=rows.findIndex(x=>x.me)+1,L=LGL[g.lv];
+  const top=g.lv<LGL.length-1&&z>0,bot=g.lv>0&&z>0,all=lgRealAll(mon).length+1,loaded=LGC.wk===mon&&LGC.at;
   const ladder=LGL.map((l,i)=>`<span class="lg-lv ${i===g.lv?'on':i<g.lv?'past':''}" title="${esc(T(l[0],l[1]))}">${l[2]}</span>`).join('');
   let res='';
-  if(g.res&&!g.res.seen){const r=g.res,up=r.to>r.from,dn=r.to<r.from;
-    res=`<div class="card st lg-res"><b>${up?T('Повышение! ','Promoted! '):dn?T('Понижение','Moved down'):T('Неделя закончилась','Week finished')}</b><p class="sm mut" style="margin:4px 0 0">${T('Прошлая неделя','Last week')}: ${r.rank} ${T('место','place')}, ${fmtN(r.pts)} ${T('баллов','points')}. ${up?T('Ты в лиге','You are now in')+' «'+T(LGL[r.to][0],LGL[r.to][1])+'».':dn?T('Ты снова в лиге','You are back in')+' «'+T(LGL[r.to][0],LGL[r.to][1])+'». '+T('Наберёшь больше и вернёшься.','Score more to climb back.'):T('Остаёшься в лиге','You stay in')+' «'+T(LGL[r.to][0],LGL[r.to][1])+'».'}</p><button class="btn ghost sm rp" style="margin-top:10px" data-act="lgResOk">${T('Понятно','Got it')}</button></div>`}
-  const list=rows.map((x,i)=>{const n=i+1,zone=top&&n<=LQUP?'up':bot&&n>LQN-LQDN?'dn':'';
-    const line=(top&&n===LQUP+1)?`<div class="lg-zl">▲ ${T('зона повышения','promotion zone')}</div>`:(bot&&n===LQN-LQDN+1)?`<div class="lg-zl">▼ ${T('зона понижения','demotion zone')}</div>`:'';
-    return `${line}<div class="lg-row ${zone} ${x.me?'me':''}"><span class="lg-n">${n}</span><span class="lg-av">${S.avatar&&x.me?`<i style="background-image:url(${S.avatar})"></i>`:esc((x.nm||'?')[0].toUpperCase())}</span><b class="grow min0 ell">${esc(x.nm)}${x.me?' · '+T('ты','you'):''}${x.real?'<span class="lg-real" title="'+T('настоящий игрок','real player')+'">●</span>':''}</b><span class="lg-p">${fmtN(x.p)}</span></div>`}).join('');
-  const need=top?Math.max(0,rows[LQUP-1].p-me+(rank<=LQUP?0:2)):0;
+  if(g.res&&!g.res.seen){const r=g.res,up=r.to>r.from,dn=r.to<r.from,solo=r.n===1;
+    res=`<div class="card st lg-res"><b>${up?T('Повышение! ','Promoted! '):dn?T('Понижение','Moved down'):T('Неделя закончилась','Week finished')}</b><p class="sm mut" style="margin:4px 0 0">${T('Прошлая неделя','Last week')}: ${solo?T('соперников в лиге не было','there were no rivals in your league'):r.rank+' '+T('место','place')+(r.n?' '+T('из','of')+' '+r.n:'')}, ${fmtN(r.pts)} ${T('баллов','points')}. ${up?T('Ты в лиге','You are now in')+' «'+T(LGL[r.to][0],LGL[r.to][1])+'».':dn?T('Ты снова в лиге','You are back in')+' «'+T(LGL[r.to][0],LGL[r.to][1])+'». '+T('Наберёшь больше и вернёшься.','Score more to climb back.'):T('Остаёшься в лиге','You stay in')+' «'+T(LGL[r.to][0],LGL[r.to][1])+'».'}</p><button class="btn ghost sm rp" style="margin-top:10px" data-act="lgResOk">${T('Понятно','Got it')}</button></div>`}
+  const list=rows.map((x,i)=>{const k=i+1,zone=top&&k<=z?'up':bot&&k>n-z?'dn':'';
+    const line=(top&&k===z+1)?`<div class="lg-zl">▲ ${T('зона повышения','promotion zone')}</div>`:(bot&&k===n-z+1&&!(top&&k===z+1))?`<div class="lg-zl">▼ ${T('зона понижения','demotion zone')}</div>`:'';
+    return `${line}<div class="lg-row ${zone} ${x.me?'me':''}"><span class="lg-n">${k}</span><span class="lg-av">${S.avatar&&x.me?`<i style="background-image:url(${S.avatar})"></i>`:esc((x.nm||'?')[0].toUpperCase())}</span><b class="grow min0 ell">${esc(x.nm)}${x.me?' · '+T('ты','you'):''}</b><span class="lg-p">${fmtN(x.p)}</span></div>`}).join('');
+  const empty=n<2?`<div class="lg-empty-in"><b>${loaded?T('Пока в лиге только ты','So far only you are in this league'):T('Загружаю игроков…','Loading players…')}</b><p class="sm mut" style="margin:6px 0 0;line-height:1.5">${loaded?T('Здесь играют только настоящие люди. Они появятся, когда обновят Workout и наберут баллы на этой неделе. Повышение и понижение начнутся, когда в лиге будет хотя бы 2 человека.','Only real people play here. They appear once they update Workout and earn points this week. Moving up and down starts when at least 2 people are in the league.'):T('Нужен интернет, чтобы увидеть других игроков.','You need the internet to see other players.')}</p></div>`:'';
+  const need=top&&rank>z?Math.max(0,rows[z-1].p-me+2):0;
+  const zoneTxt=z?(z===1?T('Первое место переходит в лигу выше, последнее опускается ниже.','First place moves up a league, last place moves down.'):T('Первые','The top')+' '+z+' '+T('переходят в лигу выше, последние','move up a league, the bottom')+' '+z+' '+T('опускаются ниже.','move down.')):T('Повышение и понижение начнутся, когда в лиге будет хотя бы 2 человека.','Moving up and down starts when at least 2 people are in the league.');
   return `<div class="hs sh-x lg-x"><div class="fv-top"><button class="ib rp" data-act="closeLayer" aria-label="${T('Назад','Back')}">${ic('back')}</button><span class="hs-top">${T('ЛИГА','LEAGUE')}</span><span style="width:44px"></span></div>
   <div class="sh-hero lg-hero"><div class="sh-hi"><span class="sh-g">${T('лига недели','league of the week')}</span><div class="lg-big"><span class="lg-ic">${L[2]}</span>${T(L[0],L[1])}</div>
-    <div class="sh-sub">${rank} ${T('место из','of')} ${LQN} · ${fmtN(me)} ${T('баллов','points')}</div>
+    <div class="sh-sub">${n>1?rank+' '+T('место из','of')+' '+n+' · ':''}${fmtN(me)} ${T('баллов','points')}</div>
     <div class="lg-lad">${ladder}</div>
-    <div class="sh-pl"><span>${T('до конца недели','week ends in')} ${lgEndsIn()}</span><span>${top?(rank<=LQUP?T('ты в зоне повышения','you are in the promotion zone'):T('до зоны повышения','to promotion zone')+' '+fmtN(need)):T('высшая лига','top league')}</span></div></div></div>
+    <div class="sh-pl"><span>${T('до конца недели','week ends in')} ${lgEndsIn()}</span><span>${!z?T('ждём соперников','waiting for rivals'):g.lv>=LGL.length-1?T('высшая лига','top league'):(rank<=z?T('ты в зоне повышения','you are in the promotion zone'):T('до зоны повышения','to promotion zone')+' '+fmtN(need))}</span></div></div></div>
   ${res}
-  <div class="card st lg-list">${list}</div>
+  <div class="card st lg-list">${list}${empty}</div>
   <div class="card st lg-how"><b>${T('Как получать баллы','How to earn points')}</b><p class="sm mut" style="margin:6px 0 0;line-height:1.5">${T('Тренировка +20 за каждое упражнение, тема в учёбе +20, слово или ответ в языках +2, мини-игры +2 за ответ, медитация +10. Баллы считаются с понедельника по воскресенье.','Workout +20 per exercise, study topic +20, a word or answer in languages +2, mini-games +2 per answer, meditation +10. Points count Monday to Sunday.')}</p>
-    <p class="sm mut" style="margin:8px 0 0;line-height:1.5">${T('Первые 5 мест переходят в лигу выше, последние 5 опускаются ниже.','The top 5 move up a league, the bottom 5 move down.')}</p></div>
-  ${lgNetCard(mon,g.lv)}
+    <p class="sm mut" style="margin:8px 0 0;line-height:1.5">${zoneTxt}</p>
+    <p class="sm mut" style="margin:8px 0 0;line-height:1.5">${T('В лиге только настоящие люди','Only real people are in the league')}${all>1?' ('+T('на этой неделе','this week')+': '+all+')':''}. ${T('Другие игроки видят твоё имя','Other players see your name')} «${esc((S.name||soc().user).slice(0,24))}» ${T('и баллы за неделю.','and your points for the week.')}</p>
+    <button class="btn ghost sm rp" style="margin-top:10px" data-act="lgNet">${T('Не участвовать в лиге','Leave the league')}</button></div>
 </div>`;
 }
 function lgRe(){if(layerKind!=='league')return;const l=$('#layer'),sc=l.scrollTop;$('#layerIn').innerHTML=rLeague();l.scrollTop=sc}
